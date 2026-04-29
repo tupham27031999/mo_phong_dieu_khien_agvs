@@ -1,0 +1,17 @@
+2. Cách cải tiến Graph (Quy trình thực hiện)
+Bạn nên thực hiện việc này trong file load_graph.py trước khi truyền dữ liệu vào cbs.py.
+Bước A: Gộp các đoạn thẳng (Path Pruning)
+Duyệt qua đồ thị và tìm các "Node trung gian". Một Node $B$ được coi là trung gian nếu:
+1.	Nó chỉ nối với đúng 2 Node khác (ví dụ $A$ và $C$).
+2.	Góc giữa đoạn $AB$ và $BC$ xấp xỉ $180^\circ$ (thẳng hàng).
+3.	Node $B$ không phải là điểm làm việc (Start/Goal của bất kỳ AGV nào).
+Hành động: Xóa Node $B$, nối trực tiếp $A$ với $C$.
+Bước B: Thêm trọng số (Weight) dựa trên khoảng cách thực
+Thay vì mặc định mỗi bước đi là $t+1$, bạn nên gán trọng số cho các cạnh trong đồ thị dựa trên khoảng cách vật lý (mm).
+•	Trong cbs.py, thay đổi cách tính g_score trong A*. Thay vì g_score[neighbor] = current_g + 1, hãy dùng g_score[neighbor] = current_g + distance(current, neighbor).
+•	Điều này giúp AGV hiểu rằng đi từ $G12$ đến $G42$ là một chặng dài liên tục.
+Bước C: Phân loại Node (Node Classification)
+Phân loại các điểm trong file JSON của bạn:
+•	Decision Nodes (Điểm quyết định): Ngã ba, ngã tư. Bắt buộc phải giữ lại để tính toán tránh va chạm.
+•	Action Nodes (Điểm thao tác): Vị trí pallet, trạm sạc.
+•	Waypoints (Điểm dẫn đường): Các điểm trên đường thẳng. Những điểm này có thể lược bỏ hoặc chỉ dùng để nội suy vị trí.
